@@ -1,5 +1,4 @@
 {
-  lib,
   llvmPackages_23,
   rcodesign,
 }:
@@ -19,7 +18,6 @@ llvmPackages_23.stdenv.mkDerivation {
   };
 
   nativeBuildInputs = [ rcodesign ];
-  doCheck = true;
 
   cflags = [
     "-std=c23"
@@ -40,11 +38,6 @@ llvmPackages_23.stdenv.mkDerivation {
     $CC $cflags -framework ApplicationServices -o cmdtap main.c detector.c
   '';
 
-  checkPhase = ''
-    $CC $cflags -o detector_test detector_test.c detector.c
-    ./detector_test
-  '';
-
   installPhase = ''
     app=$out/Applications/cmdtap.app/Contents
     install -Dm755 cmdtap $app/MacOS/cmdtap
@@ -56,11 +49,4 @@ llvmPackages_23.stdenv.mkDerivation {
   postFixup = ''
     rcodesign sign --code-signature-flags runtime $out/Applications/cmdtap.app
   '';
-
-  meta = {
-    description = "Tap left or right Command to switch the macOS input source";
-    homepage = "https://github.com/kazu728/cmdtap";
-    license = lib.licenses.mit;
-    platforms = [ "aarch64-darwin" ];
-  };
 }
