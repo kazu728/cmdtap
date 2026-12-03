@@ -11,13 +11,12 @@
 typedef struct {
   Detector detector;
   CFMachPortRef tap;
-  // Flags of the last modifier event, to tell a press from a release.
-  CGEventFlags flags;
+  CGEventFlags last_flags;
   bool dry_run;
 } App;
 
-// Sends the same JIS key that Karabiner sends today instead of selecting the
-// input source through an API, so switching behaves as it does now.
+// Sends a JIS key, as Karabiner-Elements does, instead of selecting the input
+// source through an API, so that switching behaves the same.
 static void post_key(CGKeyCode virtual_key) {
   for (int step = 0; step < 2; ++step) {
     bool key_down = step == 0;
@@ -44,24 +43,20 @@ static bool read_input(App *app, CGEventType type, CGEventRef event,
       .time_ns = clock_gettime_nsec_np(CLOCK_UPTIME_RAW),
   };
 
-  if (type == kCGEventKeyDown || type == kCGEventLeftMouseDown ||
-      type == kCGEventRightMouseDown || type == kCGEventOtherMouseDown) {
-    return true;
-  }
   if (type == kCGEventScrollWheel) {
     // Momentum scrolling continues after the fingers have left the trackpad.
     return CGEventGetIntegerValueField(event,
                                        kCGScrollWheelEventMomentumPhase) == 0;
   }
   if (type != kCGEventFlagsChanged) {
-    return false;
+    return true;
   }
 
   // A modifier going down sets a bit that was clear before. The flags carry
   // separate bits for the left and right key of each modifier.
   CGEventFlags flags = CGEventGetFlags(event);
-  bool pressed = (flags & ~app->flags) != 0;
-  app->flags = flags;
+  bool pressed = (flags & ~app->last_flags) != 0;
+  app->last_flags = flags;
 
   int64_t keycode = CGEventGetIntegerValueField(event, kCGKeyboardEventKeycode);
   if (keycode == kVK_Command || keycode == kVK_RightCommand) {
@@ -80,7 +75,7 @@ static CGEventRef on_event([[maybe_unused]] CGEventTapProxy proxy,
     // Events were missed while the tap was off; event is not a real event.
     CGEventTapEnable(app->tap, true);
     app->detector = (Detector){0};
-    app->flags = 0;
+    app->last_flags = 0;
     return event;
   }
 
@@ -101,8 +96,6 @@ static CGEventRef on_event([[maybe_unused]] CGEventTapProxy proxy,
 }
 
 int main(int argc, char **argv) {
-  // --dry-run prints each tap instead of sending a key, to check the
-  // detection from a terminal.
   App app = {0};
   if (argc > 1 && strcmp(argv[1], "--dry-run") == 0) {
     app.dry_run = true;
@@ -142,13 +135,10 @@ int main(int argc, char **argv) {
       CFMachPortCreateRunLoopSource(nullptr, app.tap, 0);
   if (source == nullptr) {
     fputs("Error: Could not create a run loop source.\n", stderr);
-    CFRelease(app.tap);
     return EXIT_FAILURE;
   }
   CFRunLoopAddSource(CFRunLoopGetCurrent(), source, kCFRunLoopCommonModes);
   CFRelease(source);
   CFRunLoopRun();
-
-  CFRelease(app.tap);
   return EXIT_FAILURE;
 }

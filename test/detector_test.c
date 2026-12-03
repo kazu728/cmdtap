@@ -18,7 +18,6 @@ static Input other(uint64_t ms) {
 
 static int failures = 0;
 
-// Feeds the inputs in order and compares the result of the last one.
 static void expect(const char *name, Side expected, size_t count,
                    const Input inputs[]) {
   Detector detector = {0};
