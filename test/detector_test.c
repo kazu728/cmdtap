@@ -1,4 +1,4 @@
-#include "detector.h"
+#include "../src/detector.h"
 
 #include <stddef.h>
 #include <stdio.h>

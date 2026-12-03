@@ -13,12 +13,11 @@ llvmPackages_23.stdenv.mkDerivation {
   inherit (cmdtap) cflags;
 
   buildPhase = ''
-    cd src
     $CC $cflags -fsanitize=address,undefined -fno-sanitize-recover=all \
-      -o detector_test detector_test.c detector.c
+      -o detector_test test/detector_test.c src/detector.c
     ./detector_test
-    clang-format --dry-run -Werror *.c *.h
-    clang-tidy --warnings-as-errors='*' *.c -- $cflags
+    clang-format --dry-run -Werror {src,test}/*.[ch]
+    clang-tidy --warnings-as-errors='*' {src,test}/*.c -- $cflags
   '';
 
   installPhase = ''
