@@ -28,7 +28,7 @@ Do not make its `nixpkgs` follow yours: see [Updating](#updating).
 
 ```nix
 {
-  inputs.cmdtap.url = "github:kazu728/cmdtap/v1";
+  inputs.cmdtap.url = "github:kazu728/cmdtap/v0.0.1";
 
   # In the Home Manager configuration:
   #   imports = [ cmdtap.homeManagerModules.default ];
@@ -53,8 +53,8 @@ different binary, and the permissions have to be removed and allowed again.
 Other changes do not. To find out before switching, compare the store paths:
 
 ```sh
-nix build github:kazu728/cmdtap/v1 --no-link --print-out-paths
-nix build github:kazu728/cmdtap/v2 --no-link --print-out-paths
+nix build github:kazu728/cmdtap/v0.0.1 --no-link --print-out-paths
+nix build github:kazu728/cmdtap/v0.0.2 --no-link --print-out-paths
 ```
 
 ## Development
